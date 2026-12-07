@@ -75,6 +75,14 @@ namespace rtps
 
         const uint16_t SF_WRITER_HB_PERIOD_MS = 4000;
         const uint16_t SPDP_RESEND_PERIOD_MS = 1000;
+        // Preemptive ACKNACK retries after a chiwawa restore. The first
+        // ACKNACK can be lost while ROS 2 still caches our previous address,
+        // so repeat at these offsets (ms) from the refreshed SPDP
+        // announcement. Keep the list sorted ascending.
+        const uint16_t ACKNACK_AFTER_RESTORE_DELAYS_MS[] = {0, 200, 500};
+        const uint8_t ACKNACK_AFTER_RESTORE_COUNT =
+            sizeof(ACKNACK_AFTER_RESTORE_DELAYS_MS) /
+            sizeof(ACKNACK_AFTER_RESTORE_DELAYS_MS[0]);
         const uint8_t SPDP_CYCLECOUNT_HEARTBEAT =
             2; // skip x SPDP rounds before checking liveliness
         const uint8_t SPDP_WRITER_PRIO = 24;
