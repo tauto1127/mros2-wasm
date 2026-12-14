@@ -5,7 +5,7 @@
 #   ./build_native.bash all <appname>     -> cmake_build/native-<appname>/<appname>
 #   ./build_native.bash clean
 # occupancy_grid_node needs build_native_deps.bash first (zlib, Boost.Iostreams,
-# Cairo headers); its outputs are passed in through native-deps.cmake.
+# Cairo and pixman); its outputs are passed in through native-deps.cmake.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
