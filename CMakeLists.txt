@@ -47,6 +47,15 @@ set(CMAKE_C_FLAGS  "${CMAKE_C_FLAGS} -Wimplicit-int")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0")
 
+# The same sources build either a WASI guest (wasi-sdk toolchain) or a native
+# Linux executable (host compiler).
+if(CMAKE_TOOLCHAIN_FILE MATCHES "wasi-sdk")
+  set(MROS2_TARGET_WASI TRUE)
+else()
+  set(MROS2_TARGET_WASI FALSE)
+  find_package(Threads REQUIRED)
+endif()
+
 add_compile_definitions(OS_POSIX)
 add_compile_definitions(osObjectsExternal)
 add_compile_definitions(STM32F767xx)
@@ -119,11 +128,25 @@ function(COMPILE_TO_WASM SOURCE_FILE)
       target_include_directories(${MAIN_TARGET_NAME} SYSTEM PRIVATE ${apl_SYSTEM_INCLUDES})
     endif()
 
-  	target_compile_options(${MAIN_TARGET_NAME} INTERFACE -pthread -nostdlib -z stack-size=65536)
     if(apl_CXXFLAGS)
       target_compile_options(${MAIN_TARGET_NAME} PRIVATE ${apl_CXXFLAGS})
     endif()
 
+    if(NOT MROS2_TARGET_WASI)
+      # Native Linux: an ordinary ELF executable on glibc pthreads and BSD
+      # sockets. No WAMR socket extension, no shared linear memory.
+      set_target_properties(${MAIN_TARGET_NAME} PROPERTIES OUTPUT_NAME ${FILE_NAME})
+      target_link_libraries(${MAIN_TARGET_NAME} PRIVATE mros2 lwip cmsis Threads::Threads)
+      if(apl_LIBS)
+        target_link_libraries(${MAIN_TARGET_NAME} PRIVATE ${apl_LIBS})
+      endif()
+      if(apl_LINK_LIBS)
+        target_link_libraries(${MAIN_TARGET_NAME} PRIVATE ${apl_LINK_LIBS})
+      endif()
+      return()
+    endif()
+
+  	target_compile_options(${MAIN_TARGET_NAME} INTERFACE -pthread -nostdlib -z stack-size=65536)
   	target_link_libraries(${MAIN_TARGET_NAME} PRIVATE socket_wasi_ext mros2 lwip cmsis)
     if(apl_LIBS)
       target_link_libraries(${MAIN_TARGET_NAME} PRIVATE ${apl_LIBS})
