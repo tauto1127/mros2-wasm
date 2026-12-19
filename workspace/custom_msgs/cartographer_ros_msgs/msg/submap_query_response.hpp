@@ -196,7 +196,6 @@ namespace cartographer_ros_msgs
             cntSub += 1;
           }
 
-          printf("after cells cntSub: %ld,arraySize: %ld \n", cntSub, arraySize);
 
           if (cntSub % 4 > 0)
           {
@@ -206,7 +205,6 @@ namespace cartographer_ros_msgs
             }
             cntSub += 4 - (cntSub % 4);
           }
-          printf("after cells alignment 4 cntSub: %d\n", cntSub);
 
           // memcpy(&textures, addrPtr, 1);
           // addrPtr += 1;
